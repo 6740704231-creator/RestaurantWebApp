@@ -1,0 +1,59 @@
+@model RestaurantWebApp.Models.MenuItem
+
+<h1>สั่งอาหาร</h1>
+<h3>โต๊ะที่ @ViewBag.TableID</h3>
+
+<div class="card p-3">
+    <h3>@Model.MenuName</h3>
+    <p>หมวดหมู่: @Model.Category</p>
+    <p>ราคา: @Model.Price บาท</p>
+    <p>@Model.Description</p>
+
+    <form method="post">
+
+        <input type="hidden"
+               name="MenuID"
+               value="@Model.MenuID" />
+
+        <input type="hidden"
+               name="TableID"
+               value="@ViewBag.TableID" />
+
+        <div class="mb-3">
+            <label>เลือกวัตถุดิบ</label>
+            <select name="StockID" class="form-control">
+                <option value="">-- เลือกวัตถุดิบ --</option>
+
+                @foreach (var ingredient in ViewBag.Ingredients)
+                {
+                    <option value="@ingredient.StockID">
+                        @ingredient.IngredientName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>จำนวน</label>
+            <input type="number"
+                   name="Quantity"
+                   value="1"
+                   min="1"
+                   class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>หมายเหตุ</label>
+            <input type="text"
+                   name="Note"
+                   class="form-control"
+                   placeholder="เช่น ไม่เผ็ด, เพิ่มไข่ดาว" />
+        </div>
+
+        <button type="submit"
+                class="btn btn-success">
+            ยืนยันสั่งอาหาร
+        </button>
+
+    </form>
+</div>

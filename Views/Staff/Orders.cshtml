@@ -1,0 +1,104 @@
+@model List<RestaurantWebApp.Models.StaffOrderViewModel>
+
+<h1>ออเดอร์หน้าร้าน</h1>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>เลขออเดอร์</th>
+            <th>โต๊ะ</th>
+            <th>เมนู</th>
+            <th>วัตถุดิบ</th>
+            <th>จำนวน</th>
+            <th>หมายเหตุ</th>
+            <th>เวลา</th>
+            <th>สถานะ</th>
+            <th>ยอดรวม</th>
+            <th>จัดการ</th>
+        </tr>
+    </thead>
+    <tbody id="ordersTableBody">
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.OrderID</td>
+                <td>@order.TableID</td>
+                <td>@order.MenuName</td>
+                <td>@order.IngredientName</td>
+                <td>@order.Quantity</td>
+                <td>@order.Note</td>
+                <td>@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@order.Status</td>
+                <td>@order.TotalAmount บาท</td>
+                <td>
+                    <form method="post" action="/Staff/UpdateStatus" style="display:inline;">
+                        <input type="hidden" name="orderId" value="@order.OrderID" />
+                        <input type="hidden" name="status" value="Cooking" />
+                        <button class="btn btn-warning btn-sm">กำลังทำ</button>
+                    </form>
+
+                    <form method="post" action="/Staff/UpdateStatus" style="display:inline;">
+                        <input type="hidden" name="orderId" value="@order.OrderID" />
+                        <input type="hidden" name="status" value="Served" />
+                        <button class="btn btn-success btn-sm">เสิร์ฟแล้ว</button>
+                    </form>
+
+                    <form method="post" action="/Staff/UpdateStatus" style="display:inline;">
+                        <input type="hidden" name="orderId" value="@order.OrderID" />
+                        <input type="hidden" name="status" value="Paid" />
+                        <button class="btn btn-dark btn-sm">ชำระเงินแล้ว</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    async function loadOrders() {
+        const response = await fetch('/Staff/GetOrders');
+        const orders = await response.json();
+
+        const tbody = document.getElementById('ordersTableBody');
+        tbody.innerHTML = '';
+
+        orders.forEach(order => {
+            const orderTime = new Date(order.orderTime).toLocaleString('th-TH');
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${order.orderID}</td>
+                    <td>${order.tableID}</td>
+                    <td>${order.menuName}</td>
+                    <td>${order.ingredientName ?? '-'}</td>
+                    <td>${order.quantity}</td>
+                    <td>${order.note ?? ''}</td>
+                    <td>${orderTime}</td>
+                    <td>${order.status}</td>
+                    <td>${order.totalAmount} บาท</td>
+                    <td>
+                        <form method="post" action="/Staff/UpdateStatus" style="display:inline;">
+                            <input type="hidden" name="orderId" value="${order.orderID}" />
+                            <input type="hidden" name="status" value="Cooking" />
+                            <button class="btn btn-warning btn-sm">กำลังทำ</button>
+                        </form>
+
+                        <form method="post" action="/Staff/UpdateStatus" style="display:inline;">
+                            <input type="hidden" name="orderId" value="${order.orderID}" />
+                            <input type="hidden" name="status" value="Served" />
+                            <button class="btn btn-success btn-sm">เสิร์ฟแล้ว</button>
+                        </form>
+
+                        <form method="post" action="/Staff/UpdateStatus" style="display:inline;">
+                            <input type="hidden" name="orderId" value="${order.orderID}" />
+                            <input type="hidden" name="status" value="Paid" />
+                            <button class="btn btn-dark btn-sm">ชำระเงินแล้ว</button>
+                        </form>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    setInterval(loadOrders, 3000);
+</script>

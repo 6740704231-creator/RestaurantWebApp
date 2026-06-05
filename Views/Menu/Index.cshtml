@@ -1,0 +1,33 @@
+@model List<RestaurantWebApp.Models.MenuItem>
+
+<h1>เมนูอาหาร</h1>
+<h3>โต๊ะที่ @ViewBag.TableID</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ชื่อเมนู</th>
+            <th>หมวดหมู่</th>
+            <th>ราคา</th>
+            <th>รายละเอียด</th>
+            <th>สั่งอาหาร</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MenuName</td>
+                <td>@item.Category</td>
+                <td>@item.Price บาท</td>
+                <td>@item.Description</td>
+                <td>
+                    <a class="btn btn-primary"
+                       href="/Order/Create?menuId=@item.MenuID&tableId=@ViewBag.TableID">
+                        สั่งเมนูนี้
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
